@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>越南语-词汇练习</title>
+    <style>
+        /* =========================================
+           HỆ THỐNG BIẾN SỐ (DỄ DÀNG THAY ĐỔI) - KHÔNG THAY ĐỔI
+           ========================================= */
+        :root {
+            --primary-bg: #4b6b95;
+            --accent-color: #FFD306;
+            --success-color: #93c47d;
+            --error-color: #f44336;
+            --control-bg: #4b6b95;
+
+            /* Màu sắc thành phần chữ (Giữ nguyên yêu cầu) */
+            --color-main-word: #38761d;
+            --color-translation: #1e2a3b;
+            --color-han-viet: #ffffff;
+            --bg-han-viet: #436086;
+
+            /* Kích thước Font động */
+            --fs-word: clamp(22px, 5vw, 25px);
+            --fs-trans: clamp(18px, 4vw, 22px);
+            --fs-han: clamp(16px, 3.5vw, 20px);
+            
+            --radius: 12px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* =========================================
+           CẤU TRÚC NỀN TẢNG - CẢI TIẾN
+           ========================================= */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #edf0f4;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        /* Header Boxes - CẢI TIẾN */
+        #infoBox {
+            width: 95%;
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        border: 2px solid #8197b4; 
+            background: var(--primary-bg);
+            color: white;
+            padding: 12px 15px;
+            font-size: clamp(24px, 6vw, 30px);
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #contactBox {
+            width: 95%;                        
+                        max-width: 1200px;
+                        margin: 0 auto;
+                        border: 2px solid #8197b4; 
+            background: var(--primary-bg);
+            color: #f1c232;
+            padding: 8px 15px;
+            text-align: left;
+            font-size: clamp(12px, 3vw, 14px);
+        }
+
+        /* Container Chính - CẢI TIẾN */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+            padding-bottom: 180px; /* Chừa chỗ cho footer mobile */
+            flex: 1;
+        }
+
+        #gameContainer {
+            background: edf0f4;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            min-height: 400px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* =========================================
+           LOGIC HIỂN THỊ CHỮ - SỬA ĐỂ LUÔN HIỂN THỊ TRÊN 1 HÀNG
+           ========================================= */
+        .vocab-header {
+            margin: 15px 0;
+            padding: 10px;
+                        border: 1px solid #dbe1e9; 
+            background: #ffffff;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap; /* QUAN TRỌNG: Cho phép xuống dòng nếu không đủ chỗ */
+            justify-content: center;
+            align-items: center;
+            gap: 8px; /* Giảm khoảng cách để vừa trên 1 hàng */
+            width: 100%;
+            /* KHÔNG có flex-direction: column - để luôn hiển thị trên 1 hàng */
+        }
+
+        .txt-main-word { 
+            color: var(--color-main-word); 
+            font-size: var(--fs-word); 
+            font-weight: bold; 
+            white-space: nowrap; /* Không xuống dòng */
+        }
+        
+        .txt-translation { 
+            color: var(--color-translation); 
+            font-size: var(--fs-trans); 
+            font-style: italic; 
+            white-space: nowrap; /* Không xuống dòng */
+        }
+        
+        .txt-han-viet { 
+            color: var(--color-han-viet); 
+            font-size: var(--fs-han); 
+            background: var(--bg-han-viet); 
+            padding: 2px 8px; 
+            border-radius: 4px; 
+            border: 1px solid #ffe082;
+            white-space: nowrap; /* Không xuống dòng */
+        }
+                .txt-lv3-hint {
+                        color: #2E7D32; /* Màu xanh lá giống translation */
+                        background: #f8fcf8; /* Nền xanh lá nhạt */
+                        font-size: var(--fs-han); 
+                        padding: 2px 8px; 
+                        border-radius: 4px; 
+                        border: 1px solid #a5d6a7;
+                }
+        .vocab-img {
+            max-width: min(280px, 90%);
+            width: auto;
+            height: auto;
+            border: 4px solid #c9d2df;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* =========================================
+           HỆ THỐNG ĐIỀU KHIỂN (NAVIGATION) - CẢI TIẾN
+           ========================================= */
+        #footerNav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100vw;
+            background: #dbe1e9; /*--NỀN BẢNG ĐIỀU KHIỂN---*/
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .nav-row { 
+            display: flex; 
+            justify-content: center; 
+            gap: 8px; 
+            width: 100%;
+        }
+        
+        .btn-mode, #btnReplay {
+            flex: 1;
+            height: 50px;
+            font-weight: bold;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: clamp(16px, 4vw, 24px);
+            min-width: 0; /* Quan trọng cho flex trên mobile */
+        }
+
+        .btn-mode { 
+            border: 2px solid #6e88aa; 
+            background: #4b6b95; /*192332*/
+            box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+            color: #fffbef; 
+        }
+        
+        .btn-mode.active { 
+            border: 2px solid #fed16a; 
+        }
+        
+        #btnReplay { 
+            background: #FFCC80; 
+        }
+
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #6e88aa; /*MÀU NỀN CỤM ĐIỀU HƯỚNG*/
+            border-radius: 5px;
+            padding: 5px 10px;
+            gap: 15px;
+            color: #FFCC80;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .btn-ctrl { 
+            background: #2d4059; 
+            color: white; 
+            border: none; 
+            padding: 8px 15px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 18px;
+        }
+
+        /* =========================================
+           CÁC KIỂU HIỂN THỊ TRÒ CHƠI - KHÔNG THAY ĐỔI NHIỀU
+           ========================================= */
+        .button-zone { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 3px; 
+            margin: 5px 0; 
+            padding: 10px; 
+            background: #FFFFFF; 
+            border: 2px solid #dbe1e9; 
+            border-radius: 10px; 
+            width: 100%;
+                        min-height: 80px;
+        }
+        
+        .btn-char { 
+            width: clamp(40px, 10vw, 50px); 
+            height: clamp(40px, 10vw, 50px); 
+            font-size: clamp(18px, 4vw, 24px); 
+            font-weight: bold; 
+            border: 2px solid #93c47d; 
+            border-radius: 8px; 
+            background: #b6d7a8; 
+            cursor: pointer; 
+        }
+        
+        .btn-char.hidden { 
+            visibility: hidden; 
+        }
+
+        /* Các đáp án lv1 - KHÔNG THAY ĐỔI */
+        #opts .btn-mode {
+                        background: #ffe89f;
+                        color: #1e2a3b;
+                        border: 1px solid #c9d2df;
+            font-size: clamp(16px, 4vw, 24px);
+            padding: 12px 20px;
+            min-height: 55px;
+            font-weight: bold;
+            text-transform: none;
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        #opts .btn-mode:hover {
+            filter: brightness(0.9);
+            transform: translateY(-2px);
+        }
+
+        /* Match game (Lv2) - SỬA LẠI: LUÔN HIỂN THỊ 2 CỘT */
+        .match-grid {
+            display: flex;
+            flex-direction: row; /* QUAN TRỌNG: Luôn hiển thị hàng ngang */
+            justify-content: center;
+            align-items: flex-start;
+            gap: 10px;
+            width: 100%;
+            margin: 15px auto;
+            overflow-x: auto; /* Cho phép cuộn ngang nếu cần */
+            padding: 5px;
+        }
+
+        #L, #R {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            min-width: 120px; /* Đảm bảo không quá nhỏ */
+            max-width: 200px;
+        }
+
+        .match-box {
+            padding: 2px;
+            min-height: 90px;
+            width: 100%;
+            border: 2px solid #a5b5ca;
+            border-radius: 18px;
+            background: #b7c3d4;
+                        font-weight: bold;
+                        color: #1e2a3b;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            font-size: clamp(20px, 4vw, 25px); /* Chữ nhỏ hơn trên mobile */
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            word-break: break-word; /* Tránh chữ tràn ra ngoài */
+            text-align: center;
+        }
+
+        .match-box.selected {
+            border-color: var(--accent-color);
+            background: #fff9e6;
+            transform: translateY(-2px);
+        }
+
+        .match-box.correct {
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        .match-img-small {
+            max-height: 50px;
+            width: auto;
+            margin-bottom: 3px;
+                        border: 1px solid #a5b5ca;
+                        border-radius: 13px;
+        }
+
+        /* Word search (Lv3) - CẢI TIẾN CHO MOBILE */
+        .ws-grid {
+            display: grid;
+            gap: 2px;
+            background-color: #bcbcbc;
+            padding: 2px;
+            margin: 15px auto;
+            border-radius: 4px;
+            width: fit-content;
+            max-width: 100%;
+            border: 1px solid #999;
+            overflow: auto; /* Cho phép cuộn nếu quá lớn */
+        }
+
+        .ws-cell {
+            width: clamp(30px, 8vw, 40px);
+            height: clamp(30px, 8vw, 40px);
+            font-size: clamp(16px, 4.5vw, 24px);
+            font-weight: bold;
+            color: #333;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .ws-cell.active { 
+            background-color: var(--accent-color); 
+            color: #000; 
+        }
+
+        .ws-cell.found { 
+            background-color: var(--success-color); 
+            color: white; 
+        }
+
+        /* =========================================
+           THIẾT KẾ CHO MÀN HÌNH LỚN (PC/IPAD NGANG) - KHÔNG THAY ĐỔI
+           ========================================= */
+        @media (min-width: 992px) {
+            .main-layout {
+                grid-template-columns: 1fr 320px;
+                padding-bottom: 20px;
+            }
+
+            #footerNav {
+                position: sticky;
+                top: 20px;
+                height: fit-content;
+                border-radius: var(--radius);
+                background: white;
+                box-shadow: var(--shadow);
+                padding: 20px;
+                border: 1px solid #ddd;
+                width: 100%;
+            }
+
+            .nav-row { 
+                flex-direction: column; 
+                width: 100%; 
+            }
+            
+            .btn-mode, #btnReplay { 
+                width: 100%; 
+            }
+            
+            .ctrl-group { 
+                justify-content: space-between; 
+                padding: 10px; 
+                background: #f0f0f0; 
+                color: #333; 
+            }
+            
+            #L, #R {
+                max-width: 220px; /* Rộng hơn trên desktop */
+            }
+            
+            .match-box {
+                font-size: 22px;
+                min-height: 100px;
+            }
+        }
+
+        /* =========================================
+           THIẾT KẾ CHO MÀN HÌNH DI ĐỘNG - CẢI TIẾN
+           ========================================= */
+        @media (max-width: 768px) {
+            .main-layout {
+                padding: 10px;
+                padding-bottom: 160px; /* Giảm bớt cho footer nhỏ hơn */
+            }
+            
+            #gameContainer {
+                padding: 15px;
+                min-height: 350px;
+                                background: #edf0f4;
+            }
+            
+            #footerNav {
+                padding: 10px 8px;
+                gap: 8px;
+            }
+            
+            .nav-row {
+                gap: 5px;
+            }
+            .btn-mode, #btnReplay {
+                height: 45px;
+                font-size: 16px;
+                padding: 0 5px;
+            }
+            
+            .ctrl-group {
+                padding: 8px 12px;
+                gap: 12px;
+                max-width: 280px;
+            }
+            
+            .btn-ctrl {
+                padding: 6px 12px;
+                font-size: 16px;
+            }
+            
+            /* QUAN TRỌNG: KHÔNG đặt flex-direction: column cho .vocab-header */
+            /* Giữ nguyên flex-direction: row (mặc định) */
+            .vocab-header {
+                gap: 6px; /* Giảm khoảng cách hơn nữa */
+                padding: 8px;
+                flex-wrap: nowrap; /* Cố gắng không xuống dòng */
+                overflow-x: auto; /* Cho phép cuộn ngang nếu cần */
+                justify-content: flex-start; /* Căn trái để tiết kiệm không gian */
+                -webkit-overflow-scrolling: touch; /* Cuộn mượt trên iOS */
+            }
+            
+            /* Thêm padding để dễ cuộn */
+            .vocab-header::-webkit-scrollbar {
+                height: 4px;
+            }
+            
+            .vocab-header::-webkit-scrollbar-thumb {
+                background: #ccc;
+                border-radius: 2px;
+            }
+            
+            /* Giảm kích thước font trên mobile nhỏ */
+            .txt-main-word { 
+                font-size: clamp(18px, 4.5vw, 22px); 
+            }
+            
+            .txt-translation { 
+                font-size: clamp(15px, 3.5vw, 18px); 
+            }
+            
+            .txt-han-viet { 
+                font-size: clamp(13px, 3vw, 16px); 
+                padding: 1px 6px;
+            }
+            
+            .button-zone {
+                padding: 10px;
+                gap: 2px;
+            }
+            
+            .btn-char {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+            
+            /* LV2 trên mobile - 2 cột sát nhau */
+            .match-grid {
+                gap: 8px;
+                padding: 3px;
+            }
+            
+            #L, #R {
+                min-width: 130px;
+                max-width: 160px;
+                gap: 8px;
+            }
+            
+            .match-box {
+                min-height: 80px;
+                font-size: 16px;
+                padding: 8px 5px;
+            }
+            
+            .match-img-small {
+                max-height: 45px;
+            }
+        }
+
+        /* =========================================
+           THIẾT KẾ CHO MÀN HÌNH RẤT NHỎ - CẢI TIẾN
+           ========================================= */
+        @media (max-width: 375px) {
+            .main-layout {
+                padding-bottom: 150px;
+            }
+            
+            #gameContainer {
+                padding: 10px;
+                min-height: 320px;
+            }
+            
+            .btn-mode, #btnReplay {
+                height: 40px;
+                font-size: 14px;
+            }
+            
+            .ctrl-group {
+                max-width: 250px;
+                gap: 10px;
+            }
+            
+            .btn-ctrl {
+                padding: 5px 10px;
+                font-size: 14px;
+            }
+            
+            .vocab-img {
+                max-width: 85%;
+            }
+            
+            /* Vocab header trên màn hình rất nhỏ */
+            .vocab-header {
+                gap: 4px;
+                padding: 6px;
+            }
+            
+            .txt-main-word { 
+                font-size: 16px; 
+                flex-shrink: 0; /* Không co lại */
+            }
+            
+            .txt-translation { 
+                font-size: 14px; 
+                flex-shrink: 0;
+            }
+            
+            .txt-han-viet { 
+                font-size: 12px; 
+                padding: 1px 4px;
+                flex-shrink: 0;
+            }
+            
+            /* LV2 trên màn hình rất nhỏ */
+            .match-grid {
+                gap: 6px;
+            }
+            
+            #L, #R {
+                min-width: 120px;
+                max-width: 140px;
+            }
+            
+            .match-box {
+                min-height: 75px;
+                font-size: 15px;
+                padding: 6px 4px;
+            }
+            
+            .match-img-small {
+                max-height: 40px;
+            }
+            
+            .ws-cell {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="infoBox">习得越南语-词汇练习</div>
+    <div id="contactBox">讲师-阮玉煌 | Weixin：XiDeYueNanYu</div>
+
+    <div class="main-layout">
+        <div id="gameContainer"></div>
+
+        <div id="footerNav">
+            <div class="nav-row">
+                <div class="ctrl-group">
+                    <button class="btn-ctrl" onclick="changeIndex(-1)">◀</button>
+                    <span id="txtProgress" style="font-weight: bold;">0/0</span>
+                    <button class="btn-ctrl" onclick="changeIndex(1)">▶</button>
+                </div>
+                <button id="btnReplay" onclick="playAudio()">再听一遍</button>
+            </div>
+            
+            <div class="nav-row">
+                <button class="btn-mode" id="m-basic" onclick="setMode('basic')">基础</button>
+                <button class="btn-mode" id="m-lv1" onclick="setMode('lv1')">第一关</button>
+            </div>
+            <div class="nav-row">
+                <button class="btn-mode" id="m-lv2" onclick="setMode('lv2')">第二关</button>
+                <button class="btn-mode" id="m-lv3" onclick="setMode('lv3')">第三关</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioMain"></audio>
+    <audio id="audioSfx"></audio>
+
+    <script>
+/* =========================================
+   PHẦN JAVASCRIPT - CẢI TIẾN: THÊM ẢNH THAY THẾ CHO BASIC, LV1, LV2
+   ========================================= */
+
+const dulieutuvung = [
+            { word: "Trực tiếp", audioFile: "audio.mp3", start: 0, end: 1.07, translation: "直接", hanviet: "【直接】", picture: "truwjc_tieesp.png" },
+            { word: "Đại sứ quán", audioFile: "audio.mp3", start: 1.52, end: 3.31, translation: "大使馆", hanviet: "【大使馆】", picture: "ddaji_suws_quasn.png" },
+            { word: "Lãnh sự quán", audioFile: "audio.mp3", start: 3.69, end: 5.56, translation: "领事馆", hanviet: "【领事馆】", picture: "laxnh_suwj_quasn.png" },
+            { word: "Trường hợp", audioFile: "audio.mp3", start: 5.89, end: 7.13, translation: "情况", hanviet: "【場合】", picture: "truwowfng_howjp.png" },
+            { word: "Bản lý lịch", audioFile: "audio.mp3", start: 7.64, end: 9.19, translation: "简历", hanviet: "【本履历】", picture: "barn_lys_lijch.png" },
+            { word: "Giá trị", audioFile: "audio.mp3", start: 9.66, end: 10.96, translation: "价值", hanviet: "【价值】", picture: "gias_trij.png" },
+            { word: "Hồ sơ", audioFile: "audio.mp3", start: 11.44, end: 12.82, translation: "档案", hanviet: "", picture: "hoof_sow.png" },
+            { word: "Cục xuất nhập cảnh", audioFile: "audio.mp3", start: 13.19, end: 15.36, translation: "出入境管理局", hanviet: "【局出入境】", picture: "cujc_xuaast_nhaajp_carnh.png" },
+            { word: "Cần thiết", audioFile: "audio.mp3", start: 15.73, end: 16.93, translation: "必要", hanviet: "【-切】", picture: "caafn_thieest.png" },
+            { word: "Thuận lợi", audioFile: "audio.mp3", start: 17.39, end: 18.57, translation: "顺利", hanviet: "【顺利】", picture: "thuaajn_lowji.png" },
+            { word: "Hy vọng", audioFile: "audio.mp3", start: 19.05, end: 20.14, translation: "希望", hanviet: "【希望】", picture: "hy_vojng.png" },
+            { word: "Đồng ý", audioFile: "audio.mp3", start: 20.64, end: 22.1, translation: "同意", hanviet: "【同意】", picture: "ddoofng_ys.png" },
+            { word: "Thông báo", audioFile: "audio.mp3", start: 22.4, end: 23.78, translation: "通知", hanviet: "【通报】", picture: "thoong_baso.png" },
+            { word: "Quan tâm", audioFile: "audio.mp3", start: 24.17, end: 25.46, translation: "关心", hanviet: "【关心】", picture: "quan_taam.png" },
+            { word: "Vấn đề", audioFile: "audio.mp3", start: 25.85, end: 27.19, translation: "问题", hanviet: "【问题】", picture: "vaasn_ddeef.png" },
+            { word: "Giao thông", audioFile: "audio.mp3", start: 27.59, end: 29.01, translation: "交通", hanviet: "【交通】", picture: "giao_thoong.png" },
+            { word: "An ninh", audioFile: "audio.mp3", start: 29.41, end: 30.71, translation: "安全", hanviet: "【安宁】", picture: "an_ninh.png" },
+            { word: "Phương tiện", audioFile: "audio.mp3", start: 31.13, end: 32.33, translation: "工具", hanviet: "【方便】", picture: "phuwowng_tieejn.png" },
+            { word: "Trao đổi", audioFile: "audio.mp3", start: 32.75, end: 34.08, translation: "交换", hanviet: "【交换】", picture: "trao_ddoori.png" },
+            { word: "Ổn định", audioFile: "audio.mp3", start: 34.57, end: 35.71, translation: "稳定", hanviet: "【稳定】", picture: "oorn_ddijnh.png" },
+            { word: "Cuộc sống", audioFile: "audio.mp3", start: 36.3, end: 37.63, translation: "生活", hanviet: "", picture: "cuoojc_soosng.png" },
+            { word: "Khó khăn", audioFile: "audio.mp3", start: 38.04, end: 39.39, translation: "困难", hanviet: "", picture: "khos_khawn.png" },
+            { word: "Văn hóa", audioFile: "audio.mp3", start: 39.75, end: 41.21, translation: "文化", hanviet: "【文化】", picture: "vawn_hosa.png" },
+            { word: "Chia sẻ", audioFile: "audio.mp3", start: 41.58, end: 42.98, translation: "分享", hanviet: "", picture: "chia_ser.png" },
+            { word: "Hài lòng", audioFile: "audio.mp3", start: 43.37, end: 44.68, translation: "满意", hanviet: "", picture: "hafi_lofng.png" },
+            { word: "Quy định", audioFile: "audio.mp3", start: 45.12, end: 46.24, translation: "规定", hanviet: "【规定】", picture: "quy_ddijnh.png" },
+            { word: "Hành khách", audioFile: "audio.mp3", start: 46.87, end: 48.05, translation: "乘客", hanviet: "【行客】", picture: "hafnh_khasch.png" },
+            { word: "Tiền tệ", audioFile: "audio.mp3", start: 48.47, end: 49.74, translation: "货币", hanviet: "【钱币】", picture: "tieefn_teej.png" },
+            { word: "Ngoại tệ", audioFile: "audio.mp3", start: 50.21, end: 51.5, translation: "外币", hanviet: "【外币】", picture: "ngoaji_teej.png" },
+            { word: "Kim loại", audioFile: "audio.mp3", start: 52, end: 53.24, translation: "金属", hanviet: "【金类】", picture: "kim_loaji.png" },
+            { word: "Tương đương", audioFile: "audio.mp3", start: 53.8, end: 55.12, translation: "相当于", hanviet: "【相当】", picture: "tuwowng_dduwowng.png" },
+            { word: "Sử dụng", audioFile: "audio.mp3", start: 55.46, end: 56.69, translation: "使用", hanviet: "【使用】", picture: "suwr_dujng.png" },
+            { word: "Đồ trang sức", audioFile: "audio.mp3", start: 57.19, end: 58.75, translation: "首饰", hanviet: "【-装饰】", picture: "ddoof_trang_suwsc.png" },
+            { word: "Nhà nước", audioFile: "audio.mp3", start: 59.21, end: 60.49, translation: "国家", hanviet: "", picture: "nhaf_nuwowsc.png" },
+            { word: "Máy quay phim", audioFile: "audio.mp3", start: 60.92, end: 62.71, translation: "摄像机", hanviet: "", picture: "masy_quay_phim.png" },
+            { word: "Máy chụp ảnh", audioFile: "audio.mp3", start: 63.05, end: 64.78, translation: "照相机", hanviet: "【--影】", picture: "masy_chujp_arnh.png" },
+            { word: "Chuyên dùng", audioFile: "audio.mp3", start: 65.22, end: 66.61, translation: "专用", hanviet: "【专用】", picture: "chuyeen_dufng.png" },
+            { word: "Ký hiệu", audioFile: "audio.mp3", start: 67.05, end: 68.34, translation: "符号", hanviet: "【记号】", picture: "kys_hieeju.png" },
+            { word: "Thuốc lá", audioFile: "audio.mp3", start: 68.85, end: 70.17, translation: "香烟", hanviet: "", picture: "thuoosc_las.png" },
+            { word: "Xì gà", audioFile: "audio.mp3", start: 70.45, end: 71.96, translation: "雪茄", hanviet: "", picture: "xif_gaf.png" },
+            { word: "Vật phẩm", audioFile: "audio.mp3", start: 72.29, end: 73.63, translation: "物品", hanviet: "【物品】", picture: "vaajt_phaarm.png" },
+            { word: "Nộp thuế", audioFile: "audio.mp3", start: 74.05, end: 75.54, translation: "缴税", hanviet: "【-税】", picture: "noojp_thuees.png" },
+            { word: "Công dân", audioFile: "audio.mp3", start: 75.95, end: 77.26, translation: "公民", hanviet: "【公民】", picture: "coong_daan.png" },
+            { word: "Hiệp định", audioFile: "audio.mp3", start: 77.63, end: 78.81, translation: "协定", hanviet: "【协定】", picture: "hieejp_ddijnh.png" },
+            { word: "Song phương", audioFile: "audio.mp3", start: 79.24, end: 80.71, translation: "双方", hanviet: "【双边】", picture: "song_phuwowng.png" },
+            { word: "Ngoại giao", audioFile: "audio.mp3", start: 81.04, end: 82.48, translation: "外交", hanviet: "【外交】", picture: "ngoaji_giao.png" },
+            { word: "Công vụ", audioFile: "audio.mp3", start: 82.87, end: 84.09, translation: "公务", hanviet: "【公务】", picture: "coong_vuj.png" },
+            { word: "Đơn phương", audioFile: "audio.mp3", start: 84.57, end: 86.01, translation: "单方面", hanviet: "【单方】", picture: "ddown_phuwowng.png" },
+            { word: "Du khách", audioFile: "audio.mp3", start: 86.36, end: 87.56, translation: "游客", hanviet: "【游客】", picture: "du_khasch.png" },
+            { word: "Thời hạn", audioFile: "audio.mp3", start: 88.04, end: 89.28, translation: "期限", hanviet: "【时限】", picture: "thowfi_hajn.png" },
+            { word: "Cụ thể", audioFile: "audio.mp3", start: 89.82, end: 91.13, translation: "具体", hanviet: "【具体】", picture: "cuj_theer.png" },
+            { word: "Đại diện", audioFile: "audio.mp3", start: 91.51, end: 92.75, translation: "代表", hanviet: "【代面】", picture: "ddaji_dieejn.png" },
+            { word: "Thẩm quyền", audioFile: "audio.mp3", start: 93.27, end: 94.7, translation: "权限", hanviet: "【审权】", picture: "thaarm_quyeefn.png" },
+            { word: "Lữ hành", audioFile: "audio.mp3", start: 95.11, end: 96.51, translation: "旅行", hanviet: "【旅行】", picture: "luwx_hafnh.png" },
+            { word: "Nghiên cứu", audioFile: "audio.mp3", start: 96.87, end: 98.32, translation: "研究", hanviet: "【研究】", picture: "nghieen_cuwsu.png" },
+            { word: "Từ bỏ", audioFile: "audio.mp3", start: 98.73, end: 100.06, translation: "放弃", hanviet: "【辞-】", picture: "tuwf_bor.png" },
+            { word: "Dọn dẹp", audioFile: "audio.mp3", start: 100.46, end: 101.75, translation: "打扫", hanviet: "", picture: "dojn_dejp.png" },
+            { word: "Chú ý", audioFile: "audio.mp3", start: 102.29, end: 103.71, translation: "注意", hanviet: "【注意】", picture: "chus_ys.png" },
+            { word: "Giảng bài", audioFile: "audio.mp3", start: 104.07, end: 105.54, translation: "讲课", hanviet: "【讲排】", picture: "giarng_bafi.png" },
+            { word: "Họp", audioFile: "audio.mp3", start: 105.97, end: 106.75, translation: "开会", hanviet: "", picture: "hojp.png" },
+            { word: "Tập thể dục", audioFile: "audio.mp3", start: 107.29, end: 108.72, translation: "做运动", hanviet: "【习体育】", picture: "taajp_theer_dujc.png" },
+            { word: "Phiên dịch", audioFile: "audio.mp3", start: 109.3, end: 110.4, translation: "翻译", hanviet: "【翻译】", picture: "phieen_dijch.png" },
+            { word: "Bức chân dung", audioFile: "audio.mp3", start: 110.99, end: 112.65, translation: "肖像画", hanviet: "【幅真容】", picture: "buwsc_chaan_dung.png" },
+            { word: "Cơm bụi", audioFile: "audio.mp3", start: 113.1, end: 114.32, translation: "廉价快餐", hanviet: "", picture: "cowm_buji.png" },
+            { word: "Cơm bình dân", audioFile: "audio.mp3", start: 114.78, end: 116.45, translation: "平价餐", hanviet: "【-平民】", picture: "cowm_bifnh_daan.png" },
+            { word: "Đánh máy", audioFile: "audio.mp3", start: 116.88, end: 118.28, translation: "打字", hanviet: "", picture: "ddasnh_masy.png" },
+            { word: "Luận án", audioFile: "audio.mp3", start: 118.65, end: 120.06, translation: "论文", hanviet: "【论案】", picture: "luaajn_asn.png" },
+            { word: "Thiết kế", audioFile: "audio.mp3", start: 120.41, end: 121.79, translation: "设计", hanviet: "【设计】", picture: "thieest_kees.png" },
+            { word: "Bánh chưng", audioFile: "audio.mp3", start: 122.23, end: 123.57, translation: "方粽", hanviet: "", picture: "basnh_chuwng.png" },
+            { word: "Kiến trúc sư", audioFile: "audio.mp3", start: 124, end: 125.68, translation: "建筑师", hanviet: "【建筑师】", picture: "kieesn_trusc_suw.png" },
+            { word: "Áo len", audioFile: "audio.mp3", start: 126.11, end: 127.45, translation: "毛衣", hanviet: "", picture: "aso_len.png" },
+            { word: "Nội thất", audioFile: "audio.mp3", start: 127.78, end: 128.97, translation: "室内装饰", hanviet: "【内室】", picture: "nooji_thaast.png" },
+            { word: "Rau", audioFile: "audio.mp3", start: 129.45, end: 130.52, translation: "蔬菜", hanviet: "", picture: "rau.png" },
+            { word: "Biển quảng cáo", audioFile: "audio.mp3", start: 130.93, end: 132.71, translation: "广告牌", hanviet: "【匾广告】", picture: "bieern_quarng_caso.png" },
+            { word: "Giặt quần áo", audioFile: "audio.mp3", start: 133.05, end: 134.9, translation: "洗衣服", hanviet: "【-裙袄】", picture: "giawjt_quaafn_aso.png" },
+            { word: "Hiệu giặt là", audioFile: "audio.mp3", start: 135.24, end: 136.91, translation: "洗衣店", hanviet: "【号--】", picture: "hieeju_giawjt_laf.png" },
+            { word: "Độc thân", audioFile: "audio.mp3", start: 137.28, end: 138.57, translation: "单身", hanviet: "【独身】", picture: "ddoojc_thaan.png" }
+        ];
+// THÊM: Biến lưu trữ ảnh thay thế
+const FALLBACK_IMAGE = 'anhthaythe.png';
+
+let currentMode = 'basic';
+let currentIndex = 0;
+let lv2Groups = [], lv3Groups = [];
+let basicState = { shuffled: [], selectedIds: [] };
+let mState = { L: null, R: null };
+let wsStart = null;
+
+const container = document.getElementById('gameContainer');
+const audioMain = document.getElementById('audioMain');
+const audioSfx = document.getElementById('audioSfx');
+
+function generateGroups(size) {
+    let pool = [...dulieutuvung].sort(() => Math.random() - 0.5);
+    let groups = [];
+    for (let i = 0; i < pool.length; i += size) {
+        let chunk = pool.slice(i, i + size);
+        if (chunk.length < size && pool.length >= size) {
+            chunk = [...chunk, ...pool.filter(p => !chunk.includes(p)).slice(0, size - chunk.length)];
+        }
+        groups.push(chunk);
+    }
+    return groups;
+}
+
+function setMode(m) {
+    currentMode = m; currentIndex = 0;
+    if (m === 'lv2') lv2Groups = generateGroups(4);
+    if (m === 'lv3') lv3Groups = generateGroups(6);
+    document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+    document.getElementById('m-' + m).classList.add('active');
+    render();
+}
+
+function changeIndex(step) {
+    let max = (currentMode === 'basic' || currentMode === 'lv1') ? dulieutuvung.length : 
+              (currentMode === 'lv2' ? lv2Groups.length : lv3Groups.length);
+    currentIndex = (currentIndex + step + max) % max;
+    basicState.selectedIds = [];
+    render();
+}
+
+function playAudio() {
+    const data = (currentMode === 'lv2' || currentMode === 'lv3') ? null : dulieutuvung[currentIndex];
+    if (!data) return;
+    audioMain.src = data.audioFile; audioMain.currentTime = data.start; audioMain.play();
+    setTimeout(() => audioMain.pause(), (data.end - data.start) * 1000);
+}
+
+function playSfx(isCorrect) {
+    audioSfx.src = isCorrect ? 'Dung.mp3' : 'Sai.mp3';
+    audioSfx.play().catch(()=>{});
+}
+
+function render() {
+    container.innerHTML = "";
+    let maxCount = (currentMode === 'basic' || currentMode === 'lv1') ? dulieutuvung.length : 
+                   (currentMode === 'lv2' ? lv2Groups.length : lv3Groups.length);
+    document.getElementById('txtProgress').innerText = `${currentIndex + 1}/${maxCount}`;
+    document.getElementById('btnReplay').style.visibility = (currentMode === 'lv2' || currentMode === 'lv3') ? 'hidden' : 'visible';
+
+    if (currentMode === 'basic') renderBasic();
+    else if (currentMode === 'lv1') renderLv1();
+    else if (currentMode === 'lv2') renderLv2();
+    else if (currentMode === 'lv3') renderLv3();
+}
+
+function renderBasic() {
+    const data = dulieutuvung[currentIndex];
+    if (basicState.selectedIds.length === 0) {
+        basicState.shuffled = data.word.split('').map((c, i) => ({ char: c, id: i })).sort(() => Math.random() - 0.5);
+        playAudio();
+    }
+    
+    // CẢI TIẾN: Thêm onerror để hiển thị ảnh thay thế khi ảnh gốc không tải được (CHO MODE BASIC)
+    container.innerHTML = `
+        <img src="${data.picture}" class="vocab-img" 
+             onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';">
+        <div class="vocab-header">
+            <span class="txt-main-word">${data.word}</span>
+            <span class="txt-translation">(${data.translation})</span>
+            ${data.hanviet ? `<span class="txt-han-viet">${data.hanviet}</span>` : ''}
+        </div>
+        <div class="button-zone" id="selectedZone"></div>
+        <div class="button-zone" id="poolZone"></div>
+    `;
+    
+    const sz = document.getElementById('selectedZone');
+    basicState.selectedIds.forEach(shIdx => {
+        const b = document.createElement('button'); b.className = 'btn-char'; b.innerText = basicState.shuffled[shIdx].char;
+        b.onclick = () => { basicState.selectedIds = basicState.selectedIds.filter(id => id !== shIdx); renderBasic(); };
+        sz.appendChild(b);
+    });
+    
+    const pz = document.getElementById('poolZone');
+    basicState.shuffled.forEach((item, i) => {
+        const b = document.createElement('button'); b.className = 'btn-char'; if (basicState.selectedIds.includes(i)) b.classList.add('hidden');
+        b.innerText = item.char; b.onclick = () => { basicState.selectedIds.push(i); renderBasic(); checkBasic(); };
+        pz.appendChild(b);
+    });
+}
+
+function checkBasic() {
+    const data = dulieutuvung[currentIndex];
+    if (basicState.selectedIds.length === basicState.shuffled.length) {
+        const res = basicState.selectedIds.map(idx => basicState.shuffled[idx].char).join('');
+        if (res.toLowerCase() === data.word.toLowerCase()) { playSfx(true); setTimeout(() => changeIndex(1), 1000); }
+        else { playSfx(false); setTimeout(() => { basicState.selectedIds = []; renderBasic(); }, 800); }
+    }
+}
+
+function renderLv1() {
+    const data = dulieutuvung[currentIndex];
+    let opts = [data.translation];
+    while (opts.length < 3) {
+        let r = dulieutuvung[Math.floor(Math.random() * dulieutuvung.length)].translation;
+        if (!opts.includes(r)) opts.push(r);
+    }
+    opts.sort(() => Math.random() - 0.5);
+    
+    // CẢI TIẾN: Thêm onerror để hiển thị ảnh thay thế khi ảnh gốc không tải được (CHO MODE LV1)
+    container.innerHTML = `
+        <img src="${data.picture}" class="vocab-img" 
+             onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';">
+        <div class="vocab-header">
+            <span class="txt-main-word">${data.word}</span>
+            ${data.hanviet ? `<span class="txt-han-viet">${data.hanviet}</span>` : ''}
+        </div>
+        <div id="opts" style="display:flex; flex-direction:column; gap:12px; align-items:center;"></div>
+    `;
+    
+    opts.forEach(o => {
+        const b = document.createElement('button'); b.className = 'btn-mode'; b.style.width = "100%"; b.innerText = o;
+        b.onclick = () => { if (o === data.translation) { b.style.background = 'var(--success-color)'; b.style.color='white'; playSfx(true); setTimeout(() => changeIndex(1), 1000); } else { b.style.background = 'var(--error-color)'; b.style.color='white'; playSfx(false); } };
+        document.getElementById('opts').appendChild(b);
+    });
+    playAudio();
+}
+
+function renderLv2() {
+    const items = lv2Groups[currentIndex];
+    container.innerHTML = `
+        <div class="match-grid">
+            <div id="L"></div>
+            <div id="R"></div>
+        </div>
+    `;
+
+    const Ls = [...items].sort(() => Math.random() - 0.5);
+    const Rs = [...items].sort(() => Math.random() - 0.5);
+
+    // Cột Trái: Chỉ hiển thị chữ (Word)
+    Ls.forEach(it => {
+        const d = document.createElement('div');
+        d.className = 'match-box';
+        d.innerText = it.word;
+        d.onclick = () => {
+            document.querySelectorAll('#L .match-box').forEach(b => b.classList.remove('selected'));
+            d.classList.add('selected');
+            mState.L = { el: d, val: it.word };
+            checkMatch();
+        };
+        document.getElementById('L').appendChild(d);
+    });
+
+    // Cột Phải: Hiển thị ảnh và nghĩa
+    // CẢI TIẾN: Thêm onerror để hiển thị ảnh thay thế khi ảnh gốc không tải được (CHO MODE LV2)
+    Rs.forEach(it => {
+        const d = document.createElement('div');
+        d.className = 'match-box';
+        d.innerHTML = `
+            <img src="${it.picture}" class="match-img-small" 
+                 onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';">
+            <span style="font-size: 14px; color: var(--color-translation); font-weight: bold;">${it.translation}</span>
+        `;
+        d.onclick = () => {
+            document.querySelectorAll('#R .match-box').forEach(b => b.classList.remove('selected'));
+            d.classList.add('selected');
+            mState.R = { el: d, val: it.word };
+            checkMatch();
+        };
+        document.getElementById('R').appendChild(d);
+    });
+}
+
+function checkMatch() {
+    if (mState.L && mState.R) {
+        if (mState.L.val === mState.R.val) { 
+            playSfx(true); 
+            mState.L.el.classList.add('correct'); 
+            mState.R.el.classList.add('correct'); 
+            if (document.querySelectorAll('.match-box:not(.correct)').length === 0) setTimeout(() => changeIndex(1), 1000); 
+        } else playSfx(false);
+        mState = { L: null, R: null }; 
+        document.querySelectorAll('.match-box').forEach(b => b.classList.remove('selected'));
+    }
+}
+
+function renderLv3() {
+    const items = lv3Groups[currentIndex];
+    
+    // Tính toán độ dài từ vựng
+    const words = items.map(it => it.word.replace(/\s/g, '').toUpperCase());
+    
+    // Tìm độ dài từ lớn nhất
+    const maxWordLength = Math.max(...words.map(w => w.length));
+    
+    // Xác định kích thước ma trận: NGANG cố định 10, DỌC linh hoạt
+    const cols = 10; // NGANG cố định
+    let rows;
+    
+    if (maxWordLength <= 10) {
+        rows = 10; // DỌC cũng 10 nếu từ ≤ 10 ký tự
+    } else {
+        rows = maxWordLength + 1; // DỌC = độ dài từ lớn nhất + 1
+    }
+    
+    // Tạo ma trận rỗng
+    const grid = Array(rows).fill().map(() => Array(cols).fill(''));
+    
+    // Đặt các từ vào ma trận
+    words.forEach(w => {
+        let placed = false;
+        let attempts = 0;
+        const maxAttempts = 100;
+        
+        while (!placed && attempts < maxAttempts) {
+            attempts++;
+            
+            // Chọn hướng ngang hoặc dọc
+            // Với NGANG cố định 10, ưu tiên đặt NGANG (vì không gian ngang ít hơn)
+            let isVertical = Math.random() < 0.5; // 50% dọc, 50% ngang
+            
+            let startRow, startCol;
+            
+            if (isVertical) {
+                // Đặt DỌC: cần đủ hàng cho từ
+                if (w.length > rows) {
+                    isVertical = false; // Nếu từ quá dài, chuyển sang NGANG
+                }
+                startRow = Math.floor(Math.random() * (rows - w.length + 1));
+                startCol = Math.floor(Math.random() * cols);
+            } else {
+                // Đặt NGANG: cần đủ cột cho từ (luôn đủ vì cols = 10)
+                startRow = Math.floor(Math.random() * rows);
+                startCol = Math.floor(Math.random() * (cols - w.length + 1));
+            }
+            
+            // Kiểm tra vị trí có hợp lệ không
+            let valid = true;
+            for (let i = 0; i < w.length; i++) {
+                let checkRow, checkCol;
+                
+                if (isVertical) {
+                    checkRow = startRow + i;
+                    checkCol = startCol;
+                } else {
+                    checkRow = startRow;
+                    checkCol = startCol + i;
+                }
+                
+                // Kiểm tra ô đã có chữ khác chưa
+                if (grid[checkRow][checkCol] !== '' && grid[checkRow][checkCol] !== w[i]) {
+                    valid = false;
+                    break;
+                }
+            }
+            
+            // Nếu hợp lệ, đặt từ vào
+            if (valid) {
+                for (let i = 0; i < w.length; i++) {
+                    if (isVertical) {
+                        grid[startRow + i][startCol] = w[i];
+                    } else {
+                        grid[startRow][startCol + i] = w[i];
+                    }
+                }
+                placed = true;
+            }
+        }
+        
+        // Nếu không đặt được sau nhiều lần thử, đặt ép (ghi đè)
+        if (!placed) {
+            console.warn(`Không thể đặt từ "${w}" sau ${maxAttempts} lần thử, đặt ép...`);
+            
+            // Ưu tiên đặt NGANG vì NGANG cố định 10
+            const canPlaceHorizontal = w.length <= cols;
+            let startRow, startCol;
+            
+            if (canPlaceHorizontal) {
+                // Đặt NGANG
+                startRow = Math.floor(Math.random() * rows);
+                startCol = Math.max(0, Math.floor(Math.random() * (cols - w.length + 1)));
+                for (let i = 0; i < w.length; i++) {
+                    grid[startRow][startCol + i] = w[i];
+                }
+            } else if (w.length <= rows) {
+                // Đặt DỌC
+                startRow = Math.max(0, Math.floor(Math.random() * (rows - w.length + 1)));
+                startCol = Math.floor(Math.random() * cols);
+                for (let i = 0; i < w.length; i++) {
+                    grid[startRow + i][startCol] = w[i];
+                }
+            } else {
+                // Từ quá dài: cắt bớt và đặt NGANG
+                const truncatedWord = w.substring(0, cols);
+                startRow = Math.floor(Math.random() * rows);
+                startCol = 0;
+                for (let i = 0; i < truncatedWord.length; i++) {
+                    grid[startRow][startCol + i] = truncatedWord[i];
+                }
+            }
+        }
+    });
+    
+    // Điền các ô trống bằng chữ ngẫu nhiên
+    const alpha = "ABCDEGHIJKLMNOPQRSTUVXY";
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (!grid[r][c]) {
+                grid[r][c] = alpha[Math.floor(Math.random() * 23)];
+            }
+        }
+    }
+    
+    // Tạo HTML cho ma trận
+    container.innerHTML = `
+        <div class="ws-grid" id="wsGrid" 
+             style="grid-template-columns: repeat(${cols}, 1fr)"></div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 15px auto; width: 100%;" 
+             id="wsHints"></div>
+    `;
+    
+    // Tạo các ô trong ma trận
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'ws-cell';
+            cell.innerText = grid[r][c];
+            cell.dataset.r = r;
+            cell.dataset.c = c;
+            cell.onclick = () => {
+                // Hàm xử lý click (giữ nguyên logic cũ)
+                if (!wsStart) {
+                    wsStart = cell;
+                    cell.classList.add('active');
+                } else {
+                    let r1 = +wsStart.dataset.r, c1 = +wsStart.dataset.c;
+                    let r2 = +cell.dataset.r, c2 = +cell.dataset.c;
+                    let str = "", path = [];
+                    
+                    // Kiểm tra chọn theo hàng (NGANG)
+                    if (r1 === r2) {
+                        const start = Math.min(c1, c2);
+                        const end = Math.max(c1, c2);
+                        for (let i = start; i <= end; i++) {
+                            let el = document.querySelector(`[data-r="${r1}"][data-c="${i}"]`);
+                            str += el.innerText;
+                            path.push(el);
+                        }
+                    }
+                    // Kiểm tra chọn theo cột (DỌC)
+                    else if (c1 === c2) {
+                        const start = Math.min(r1, r2);
+                        const end = Math.max(r1, r2);
+                        for (let i = start; i <= end; i++) {
+                            let el = document.querySelector(`[data-r="${i}"][data-c="${c1}"]`);
+                            str += el.innerText;
+                            path.push(el);
+                        }
+                    }
+                    
+                    let rev = str.split('').reverse().join('');
+                    if (words.includes(str) || words.includes(rev)) {
+                        playSfx(true);
+                        path.forEach(e => e.classList.add('found'));
+                        
+                        const wordId = words.includes(str) ? str : rev;
+                        const hintElement = document.getElementById("h-" + wordId);
+                        if (hintElement) {
+                            hintElement.style.background = 'var(--success-color)';
+                            hintElement.style.color = 'white';
+                        }
+                        
+                        if (document.querySelectorAll('[id^="h-"][style*="success"]').length === words.length) {
+                            setTimeout(() => changeIndex(1), 1500);
+                        }
+                    } else {
+                        playSfx(false);
+                    }
+                    
+                    document.querySelectorAll('.ws-cell').forEach(c => c.classList.remove('active'));
+                    wsStart = null;
+                }
+            };
+            document.getElementById('wsGrid').appendChild(cell);
+        }
+    }
+    
+    // Tạo gợi ý
+    items.forEach(it => {
+        const hint = document.createElement('div');
+        hint.className = 'txt-lv3-hint';
+        hint.id = "h-" + it.word.replace(/\s/g, '').toUpperCase();
+        hint.innerText = it.translation;
+        document.getElementById('wsHints').appendChild(hint);
+    });
+}
+
+function handleWS(cell, words) {
+    if (!wsStart) {
+        wsStart = cell;
+        cell.classList.add('active');
+    } else {
+        let r1 = +wsStart.dataset.r, c1 = +wsStart.dataset.c;
+        let r2 = +cell.dataset.r, c2 = +cell.dataset.c;
+        let str = "", path = [];
+        
+        // Kiểm tra chọn theo hàng (ngang)
+        if (r1 === r2) {
+            const start = Math.min(c1, c2);
+            const end = Math.max(c1, c2);
+            for (let i = start; i <= end; i++) {
+                let el = document.querySelector(`[data-r="${r1}"][data-c="${i}"]`);
+                str += el.innerText;
+                path.push(el);
+            }
+        }
+        // Kiểm tra chọn theo cột (dọc)
+        else if (c1 === c2) {
+            const start = Math.min(r1, r2);
+            const end = Math.max(r1, r2);
+            for (let i = start; i <= end; i++) {
+                let el = document.querySelector(`[data-r="${i}"][data-c="${c1}"]`);
+                str += el.innerText;
+                path.push(el);
+            }
+        }
+        
+        let rev = str.split('').reverse().join('');
+        if (words.includes(str) || words.includes(rev)) {
+            playSfx(true);
+            path.forEach(e => e.classList.add('found'));
+            
+            const wordId = words.includes(str) ? str : rev;
+            const hintElement = document.getElementById("h-" + wordId);
+            if (hintElement) {
+                hintElement.style.background = 'var(--success-color)';
+                hintElement.style.color = 'white';
+            }
+            
+            if (document.querySelectorAll('[id^="h-"][style*="success"]').length === words.length) {
+                setTimeout(() => changeIndex(1), 1500);
+            }
+        } else {
+            playSfx(false);
+        }
+        
+        document.querySelectorAll('.ws-cell').forEach(c => c.classList.remove('active'));
+        wsStart = null;
+    }
+}
+
+// Tự động tải trước toàn bộ ảnh để khi chơi không bị khựng
+// SỬA: Thêm preload ảnh thay thế
+function preloadImages() {
+    // Luôn preload ảnh thay thế trước
+    const fallbackImg = new Image();
+    fallbackImg.src = FALLBACK_IMAGE;
+    
+    // Sau đó preload tất cả ảnh từ dữ liệu
+    dulieutuvung.forEach(item => {
+        const img = new Image();
+        img.src = item.picture;
+    });
+}
+
+window.onload = () => {
+    preloadImages();
+    setMode('basic');
+};
+    </script>
+</body>
+</html>
